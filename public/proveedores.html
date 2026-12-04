@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proveedores - Alicorp</title>
+  <link rel="stylesheet" href="/css/proveedores.css">
+</head>
+<body>
+  <div class="aplicacion">
+    <aside class="menu-lateral">
+      <div class="marca"><h2>ALICORP</h2><span>Plataforma de Gestión</span></div>
+      <nav id="menuNavegacion">
+        <a hidden href="/inicio.html" data-roles="Administrador,Recursos Humanos,Proveedores,Compras">Inicio</a>
+        <a hidden href="/recursos-humanos.html" data-roles="Administrador,Recursos Humanos">Recursos Humanos</a>
+        <a hidden href="/proveedores.html" data-roles="Administrador,Proveedores">Proveedores</a>
+        <a hidden href="/abastecimiento.html" data-roles="Administrador,Compras">Abastecimiento</a>
+        <a hidden href="/reportes.html" data-roles="Administrador">Reportes</a>
+        <a hidden href="/administracion.html" data-roles="Administrador">Administración</a>
+      </nav>
+      <div class="salir"><button type="button" id="botonSalir">Cerrar sesión</button></div>
+    </aside>
+    <main class="principal">
+      <div class="barra-superior"><h1>Proveedores</h1><div class="usuario" id="informacionUsuario"></div></div>
+      <div class="contenido">
+        <div id="mensaje" class="mensaje"></div>
+        <div class="panel">
+          <div class="panel-cabecera"><h2 id="tituloFormulario">Registrar proveedor</h2></div>
+          <div class="panel-cuerpo">
+            <form id="formularioProveedor" class="formulario-columnas">
+              <input type="hidden" id="idProveedor">
+              <div class="campo"><label>RUC</label><input id="ruc" required maxlength="11"></div>
+              <div class="campo"><label>Razón social</label><input id="razon_social" required></div>
+              <div class="campo"><label>Contacto</label><input id="contacto" required></div>
+              <div class="campo"><label>Teléfono</label><input id="telefono" required></div>
+              <div class="campo"><label>Correo</label><input id="correo" type="email" required></div>
+              <div class="campo"><label>Dirección</label><input id="direccion" required></div>
+              <div class="completo"><button class="boton boton-principal" type="submit">Guardar proveedor</button> <button type="button" class="boton" id="botonCancelar" style="display:none">Cancelar</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera"><h2>Lista de proveedores</h2></div>
+          <div class="panel-cuerpo tabla-desplazable">
+            <table><thead><tr><th>RUC</th><th>Razón social</th><th>Contacto</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Acciones</th></tr></thead>
+            <tbody id="tablaProveedores"><tr><td colspan="7">Cargando...</td></tr></tbody></table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera"><h2>Documentos / Certificaciones</h2></div>
+          <div class="panel-cuerpo">
+            <form id="formularioDocumento" class="formulario-columnas">
+              <div class="campo"><label>Proveedor</label><select id="proveedorDocumento" required></select></div>
+              <div class="campo"><label>Nombre documento</label><input id="nombreDocumento" required></div>
+              <div class="campo"><label>Tipo</label><input id="tipoDocumento" required placeholder="Certificación, contrato, etc."></div>
+              <div class="campo"><label>Fecha vencimiento</label><input id="vencimientoDocumento" type="date" required></div>
+              <div class="completo"><button class="boton boton-principal" type="submit">Registrar documento</button></div>
+            </form>
+            <div class="tabla-desplazable">
+              <table><thead><tr><th>Proveedor</th><th>Documento</th><th>Tipo</th><th>Vencimiento</th><th>Alerta</th><th>Acción</th></tr></thead>
+              <tbody id="tablaDocumentos"><tr><td colspan="6">Cargando...</td></tr></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/js/comun.js"></script>
+  <script src="/js/proveedores.js"></script>
+</body>
+</html>

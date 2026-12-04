@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración - Alicorp</title>
+  <link rel="stylesheet" href="/css/administracion.css">
+</head>
+<body>
+  <div class="aplicacion">
+
+    
+    <aside class="menu-lateral">
+      <div class="marca">
+        <h2>ALICORP</h2>
+        <span>Plataforma de Gestión</span>
+      </div>
+
+      <nav id="menuNavegacion">
+        <a hidden href="/inicio.html" data-roles="Administrador,Recursos Humanos,Proveedores,Compras">Inicio</a>
+        <a hidden href="/recursos-humanos.html" data-roles="Administrador,Recursos Humanos">Recursos Humanos</a>
+        <a hidden href="/proveedores.html" data-roles="Administrador,Proveedores">Proveedores</a>
+        <a hidden href="/abastecimiento.html" data-roles="Administrador,Compras">Abastecimiento</a>
+        <a hidden href="/reportes.html" data-roles="Administrador">Reportes</a>
+        <a hidden href="/administracion.html" data-roles="Administrador">Administración</a>
+      </nav>
+
+      <div class="salir">
+        <button type="button" id="botonSalir">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    
+    <main class="principal">
+      <div class="barra-superior">
+        <h1>Administración</h1>
+        <div class="usuario" id="informacionUsuario"></div>
+      </div>
+
+      <div class="contenido">
+        <div id="mensaje" class="mensaje"></div>
+
+        
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2 id="tituloUsuario">Registrar usuario</h2>
+          </div>
+
+          <div class="panel-cuerpo">
+            <form id="formularioUsuario" class="formulario-columnas">
+              <input type="hidden" id="idUsuario">
+
+              <div class="campo">
+                <label>Nombre</label>
+                <input id="nombre" required>
+              </div>
+
+              <div class="campo">
+                <label>Usuario</label>
+                <input id="usuario" required>
+              </div>
+
+              <div class="campo">
+                <label>Contraseña <small id="ayudaContrasena">(obligatoria al crear)</small></label>
+                <input id="contrasena" type="password">
+              </div>
+
+              <div class="campo">
+                <label>Rol</label>
+                <select id="rol">
+                  <option>Administrador</option>
+                  <option>Recursos Humanos</option>
+                  <option>Proveedores</option>
+                  <option>Compras</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label>Estado</label>
+                <select id="estado">
+                  <option>Activo</option>
+                  <option>Inactivo</option>
+                </select>
+              </div>
+
+              <div class="completo">
+                <button class="boton boton-principal" type="submit">Guardar usuario</button>
+                <button type="button" class="boton" id="botonCancelar" style="display:none">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2>Usuarios del sistema</h2>
+          </div>
+
+          <div class="panel-cuerpo tabla-desplazable">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Usuario</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaUsuarios">
+                <tr>
+                  <td colspan="5">Cargando...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2>Actividad reciente (todos los módulos)</h2>
+          </div>
+
+          <div class="panel-cuerpo tabla-desplazable">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Usuario</th>
+                  <th>Módulo</th>
+                  <th>Acción</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="tablaActividad">
+                <tr>
+                  <td colspan="5">Cargando...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/comun.js"></script>
+  <script src="/js/administracion.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+/* ============================================================
+   ESTILOS DE RECURSOS HUMANOS
+   Solicitudes de permisos y vacaciones, tabla y estados.
+   Hoja autónoma: no depende de otros CSS de módulos.
+   ============================================================ */
+
+/* ---------- Base propia de esta página ----------
+   Se repite aquí a propósito: esta hoja no depende de base.css.
+   Cualquier cambio en este archivo afecta solo a esta página. */
+:root {
+  --rojo: #c62828;
+  --rojo-oscuro: #8e1b1b;
+  --fondo: #f4f6f8;
+  --blanco: #ffffff;
+  --texto: #1f2937;
+  --gris: #6b7280;
+  --borde: #dbe1e7;
+  --verde: #1b7f3a;
+  --amarillo: #b45309;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+
+/* ---------- Estructura general de la página ---------- */
+.aplicacion {
+  display: flex;
+  min-height: 100vh;
+}
+
+.menu-lateral {
+  width: 240px;
+  background: var(--rojo);
+  color: #fff;
+  padding: 20px 0;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.menu-lateral .marca {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, .2);
+  margin-bottom: 10px;
+}
+
+.menu-lateral .marca h2 {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+
+.menu-lateral .marca span {
+  font-size: 12px;
+  opacity: .9;
+}
+
+.menu-lateral nav a {
+  display: block;
+  padding: 11px 20px;
+  color: rgba(255, 255, 255, .92);
+  font-size: 14px;
+}
+
+#menuNavegacion a[hidden] {
+  display: none;
+}
+
+.menu-lateral nav a:hover,
+.menu-lateral nav a.activo {
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+}
+
+.menu-lateral .salir {
+  margin-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+  padding-top: 10px;
+}
+
+.menu-lateral .salir button {
+  display: block;
+  width: 100%;
+  padding: 11px 20px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-lateral .salir button:hover {
+  background: rgba(255, 255, 255, .15);
+}
+
+.principal {
+  margin-left: 240px;
+  flex: 1;
+  min-width: 0;
+}
+
+.barra-superior {
+  background: #fff;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--borde);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.barra-superior h1 {
+  font-size: 22px;
+}
+
+.barra-superior .usuario {
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.contenido {
+  padding: 24px;
+}
+
+/* ---------- Paneles ---------- */
+.panel {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.panel-cabecera {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--borde);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-cabecera h2 {
+  font-size: 16px;
+}
+
+.panel-cuerpo {
+  padding: 18px;
+}
+
+/* ---------- Tablas ---------- */
+.tabla-desplazable {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f3;
+  font-size: 14px;
+  vertical-align: top;
+}
+
+th {
+  background: #f9fafb;
+  color: #374151;
+  font-size: 13px;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-block;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #e5e7eb;
+  color: #111;
+  font-weight: 600;
+}
+
+.boton:hover {
+  filter: brightness(.97);
+}
+
+.boton-principal {
+  background: var(--rojo);
+  color: #fff;
+}
+
+.boton-principal:hover {
+  background: var(--rojo-oscuro);
+}
+
+.boton-pequeno {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.boton-verde {
+  background: #dcfce7;
+  color: var(--verde);
+}
+
+.boton-rojo {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ---------- Mensajes de operaciones ---------- */
+.alerta {
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.alerta-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.alerta-exito {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.mensaje {
+  margin-bottom: 14px;
+}
+
+/* ---------- Estados ---------- */
+.estado {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.estado-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estado-aprobada {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.estado-rechazada {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.estado-activo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* ---------- Acciones de tabla ---------- */
+.acciones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Diseño adaptable ---------- */
+@media (max-width: 900px) {
+  .menu-lateral {
+    position: static;
+    width: 100%;
+  }
+
+  .aplicacion {
+    flex-direction: column;
+  }
+
+  .principal {
+    margin-left: 0;
+  }
+
+  .menu-lateral nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 10px;
+  }
+
+  .menu-lateral nav a {
+    padding: 10px 12px;
+  }
+
+  .menu-lateral .salir {
+    width: 100%;
+    margin-top: 0;
+    border-top: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .barra-superior {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .contenido {
+    padding: 16px;
+  }
+}
+
+#formularioRRHH {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+#formularioRRHH .campo {
+  margin-bottom: 14px;
+}
+
+#formularioRRHH .campo label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+#formularioRRHH .campo input,
+#formularioRRHH .campo select,
+#formularioRRHH .campo textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+}
+
+#formularioRRHH .campo textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+#formularioRRHH .completo {
+  grid-column: 1 / -1;
+}
+
+#tablaRRHH td:last-child {
+  min-width: 170px;
+}
+
+@media (max-width: 640px) {
+  #formularioRRHH {
+    grid-template-columns: 1fr;
+  }
+}

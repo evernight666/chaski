@@ -1,0 +1,11 @@
+# Dependencias instaladas con npm (se regeneran con `npm install`)
+node_modules/
+
+# Registros y archivos temporales
+npm-debug.log*
+*.log
+*.db-journal
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,145 @@
+/* ============================================================
+   ESTILOS PARTICULARES - INICIO DE SESIÓN
+   ============================================================ */
+
+/* ---------- Base propia de esta página ----------
+   Se repite aquí a propósito: esta hoja no depende de base.css.
+   Cualquier cambio en este archivo afecta solo a esta página. */
+:root {
+  --rojo: #c62828;
+  --rojo-oscuro: #8e1b1b;
+  --fondo: #f4f6f8;
+  --blanco: #ffffff;
+  --texto: #1f2937;
+  --gris: #6b7280;
+  --borde: #dbe1e7;
+  --verde: #1b7f3a;
+  --amarillo: #b45309;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+
+.cuerpo-ingreso {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #fff5f5, #f4f6f8);
+}
+
+.tarjeta-ingreso {
+  width: 100%;
+  max-width: 420px;
+  background: var(--blanco);
+  padding: 28px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+}
+
+.tarjeta-ingreso h1 {
+  color: var(--rojo);
+  margin-bottom: 4px;
+}
+
+.tarjeta-ingreso p {
+  color: var(--gris);
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* Campos del formulario de acceso */
+.tarjeta-ingreso .campo {
+  margin-bottom: 14px;
+}
+
+.tarjeta-ingreso .campo label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.tarjeta-ingreso .campo input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* Botón de acceso */
+.tarjeta-ingreso .boton {
+  display: inline-block;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #e5e7eb;
+  color: #111;
+  font-weight: 600;
+}
+
+.tarjeta-ingreso .boton:hover {
+  filter: brightness(.97);
+}
+
+.tarjeta-ingreso .boton-principal {
+  background: var(--rojo);
+  color: #fff;
+}
+
+.tarjeta-ingreso .boton-principal:hover {
+  background: var(--rojo-oscuro);
+}
+
+/* Mensajes de error del inicio de sesión */
+.tarjeta-ingreso .alerta {
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.tarjeta-ingreso .alerta-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Cuentas de demostración */
+.cuentas-demo {
+  margin-top: 16px;
+  padding: 12px;
+  background: #f9fafb;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.6;
+}
+ .campo{
+  text-decoration: underline;
+ }

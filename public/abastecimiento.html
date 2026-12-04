@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abastecimiento - Alicorp</title>
+  <link rel="stylesheet" href="/css/abastecimiento.css">
+</head>
+<body>
+  <div class="aplicacion">
+    <aside class="menu-lateral">
+      <div class="marca">
+        <h2>ALICORP</h2>
+        <span>Plataforma de Gestión</span>
+      </div>
+      <nav id="menuNavegacion">
+        <a hidden href="/inicio.html" data-roles="Administrador,Recursos Humanos,Proveedores,Compras">Inicio</a>
+        <a hidden href="/recursos-humanos.html" data-roles="Administrador,Recursos Humanos">Recursos Humanos</a>
+        <a hidden href="/proveedores.html" data-roles="Administrador,Proveedores">Proveedores</a>
+        <a hidden href="/abastecimiento.html" data-roles="Administrador,Compras">Abastecimiento</a>
+        <a hidden href="/reportes.html" data-roles="Administrador">Reportes</a>
+        <a hidden href="/administracion.html" data-roles="Administrador">Administración</a>
+      </nav>
+      <div class="salir"><button type="button" id="botonSalir">Cerrar sesión</button></div>
+    </aside>
+    <main class="principal">
+      <div class="barra-superior">
+        <h1>Abastecimiento</h1>
+        <div class="usuario" id="informacionUsuario"></div>
+      </div>
+      <div class="contenido">
+        <div id="mensaje" class="mensaje"></div>
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2 class="moverp"><b>Registrar solicitud de compra</b></h2>
+          </div>
+          <div class="panel-cuerpo">
+            <form id="formularioCompra" class="formulario-columnas">
+              <div class="campo">
+                <label>Producto / Servicio</label>
+                <input id="producto" required>
+              </div>
+              <div class="campo">
+                <label>Cantidad</label>
+                <input id="cantidad" type="number" min="1" required>
+              </div>
+              <div class="campo completo">
+                <label>Descripción</label>
+                <textarea id="descripcion" required></textarea>
+              </div>
+              <div class="completo">
+                <button class="boton boton-principal" type="submit">Registrar solicitud</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2>Solicitudes de compra</h2>
+          </div>
+          <div class="panel-cuerpo tabla-desplazable">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Producto/Servicio</th>
+                  <th>Cantidad</th>
+                  <th>Descripción</th>
+                  <th>Usuario</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th id="thAccion">Acción</th>
+                </tr>
+              </thead>
+
+              <tbody id="tablaCompras">
+                <tr>
+                  <td colspan="8">Cargando...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2>Registrar orden de compra</h2>
+          </div>
+          <div class="panel-cuerpo">
+            <form id="formularioOrden" class="formulario-columnas">
+              <div class="campo">
+                <label>Solicitud (opcional)</label>
+                <select id="ordenSolicitud">
+                  <option value="">Ninguna</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Proveedor</label>
+                <input id="ordenProveedor" required>
+              </div>
+              <div class="campo"><label>Detalle</label><input id="ordenDetalle" required></div>
+              <div class="campo"><label>Cantidad</label><input id="ordenCantidad" type="number" min="1" required></div>
+              <div class="campo"><label>Fecha</label><input id="ordenFecha" type="date" required></div>
+              <div class="completo"><button class="boton boton-principal" type="submit">Registrar orden</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h2>Historial de órdenes de compra</h2>
+          </div>
+          <div class="panel-cuerpo tabla-desplazable">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Solicitud</th>
+                  <th>Proveedor</th>
+                  <th>Detalle</th>
+                  <th>Cantidad</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th>Usuario</th>
+                </tr>
+              </thead>
+
+              <tbody id="tablaOrdenes">
+                <tr>
+                  <td colspan="8">Cargando...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/js/comun.js"></script>
+  <script src="/js/abastecimiento.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes - Alicorp</title>
+  <link rel="stylesheet" href="/css/reportes.css">
+</head>
+<body>
+  <div class="aplicacion">
+    <aside class="menu-lateral">
+      <div class="marca"><h2>ALICORP</h2><span>Plataforma de Gestión</span></div>
+      <nav id="menuNavegacion">
+        <a hidden href="/inicio.html" data-roles="Administrador,Recursos Humanos,Proveedores,Compras">Inicio</a>
+        <a hidden href="/recursos-humanos.html" data-roles="Administrador,Recursos Humanos">Recursos Humanos</a>
+        <a hidden href="/proveedores.html" data-roles="Administrador,Proveedores">Proveedores</a>
+        <a hidden href="/abastecimiento.html" data-roles="Administrador,Compras">Abastecimiento</a>
+        <a hidden href="/reportes.html" data-roles="Administrador">Reportes</a>
+        <a hidden href="/administracion.html" data-roles="Administrador">Administración</a>
+      </nav>
+      <div class="salir"><button type="button" id="botonSalir">Cerrar sesión</button></div>
+    </aside>
+    <main class="principal">
+      <div class="barra-superior"><h1>Reportes</h1><div class="usuario" id="informacionUsuario"></div></div>
+      <div class="contenido">
+        <div class="tarjetas">
+          <div class="tarjeta">
+            <div class="valor" id="cantidadProveedoresReporte">0</div>
+            <div class="etiqueta">Proveedores</div>
+          </div>
+          <div class="tarjeta">
+            <div class="valor" id="cantidadRRHHReporte">0</div>
+            <div class="etiqueta">Solicitudes RRHH</div>
+          </div>
+          <div class="tarjeta">
+            <div class="valor" id="cantidadComprasReporte">0</div>
+            <div class="etiqueta">Solicitudes de compra</div>
+          </div>
+          <div class="tarjeta">
+            <div class="valor" id="cantidadOrdenesReporte">0</div>
+            <div class="etiqueta">Órdenes de compra</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-cabecera"><h2>Resumen del sistema</h2><button class="boton boton-principal" id="botonCSV">Exportar CSV</button></div>
+          <div class="panel-cuerpo tabla-desplazable">
+            <table>
+              <thead><tr><th>Indicador</th><th>Valor</th></tr></thead>
+              <tbody id="tablaReportes">
+                <tr><td>Total de proveedores</td><td><strong id="cantidadProveedoresReporteTabla">0</strong></td></tr>
+                <tr><td>Total solicitudes RRHH</td><td><strong id="cantidadRRHHReporteTabla">0</strong></td></tr>
+                <tr><td>Solicitudes RRHH pendientes</td><td><strong id="cantidadRRHHPendientesReporteTabla">0</strong></td></tr>
+                <tr><td>Solicitudes RRHH aprobadas</td><td><strong id="cantidadRRHHAprobadasReporteTabla">0</strong></td></tr>
+                <tr><td>Total solicitudes de compra</td><td><strong id="cantidadComprasReporteTabla">0</strong></td></tr>
+                <tr><td>Total órdenes de compra</td><td><strong id="cantidadOrdenesReporteTabla">0</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/js/comun.js"></script>
+  <script src="/js/reportes.js"></script>
+</body>
+</html>

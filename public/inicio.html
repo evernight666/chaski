@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio - Alicorp</title>
+  <link rel="stylesheet" href="/css/inicio.css">
+</head>
+<body>
+  <div class="aplicacion">
+    <aside class="menu-lateral">
+      <div class="marca">
+        <h2>ALICORP</h2>
+        <span>Plataforma de Gestión</span>
+      </div>
+      <nav id="menuNavegacion">
+        <a hidden href="/inicio.html" data-roles="Administrador,Recursos Humanos,Proveedores,Compras">Inicio</a>
+        <a hidden href="/recursos-humanos.html" data-roles="Administrador,Recursos Humanos">Recursos Humanos</a>
+        <a hidden href="/proveedores.html" data-roles="Administrador,Proveedores">Proveedores</a>
+        <a hidden href="/abastecimiento.html" data-roles="Administrador,Compras">Abastecimiento</a>
+        <a hidden href="/reportes.html" data-roles="Administrador">Reportes</a>
+        <a hidden href="/administracion.html" data-roles="Administrador">Administración</a>
+      </nav>
+      <div class="salir">
+        <button type="button" id="botonSalir" class="jugart">Cerrar sesión</button>
+      </div>
+    </aside>
+    <main class="principal">
+      <div class="barra-superior">
+        <h1>Panel principal</h1>
+        <div class="usuario" id="informacionUsuario"></div>
+      </div>
+      <div class="contenido">
+        <div class="tarjetas">
+          <div class="tarjeta">
+            <div class="valor" id="cantidadProveedores">0</div>
+            <div class="etiqueta">Proveedores registrados</div>
+          </div>
+          <div class="tarjeta">
+            <div class="valor" id="cantidadRRHHPendientes">0</div>
+            <div class="etiqueta">Solicitudes RRHH pendientes</div>
+          </div>
+          <div class="tarjeta">
+            <div class="valor" id="cantidadComprasPendientes">0</div>
+            <div class="etiqueta">Solicitudes de compra pendientes</div>
+          </div>
+          <div class="tarjeta">
+            <div class="valor" id="cantidadOrdenes">0</div>
+            <div class="etiqueta">Órdenes de compra</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-cabecera"><h2>Actividad reciente</h2></div>
+          <div class="panel-cuerpo tabla-desplazable">
+            <table>
+              <thead><tr><th>Fecha</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>Detalle</th></tr></thead>
+              <tbody id="tablaActividad"><tr><td colspan="5">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/js/comun.js"></script>
+  <script src="/js/inicio.js"></script>
+</body>
+</html>

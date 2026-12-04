@@ -1,0 +1,18 @@
+{
+  "name": "chaski-alicorp",
+  "version": "1.0.0",
+  "description": "Prototipo académico - Plataforma web para gestión de Recursos Humanos, Proveedores y Abastecimiento de Alicorp, Arequipa",
+  "main": "servidor/servidor.js",
+  "scripts": {
+    "start": "node servidor/servidor.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "sqlite3": "^5.1.7"
+  },
+  "allowScripts": {
+    "sqlite3@5.1.7": true
+  }
+}
