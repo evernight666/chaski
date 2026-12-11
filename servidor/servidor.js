@@ -38,6 +38,11 @@ function protegerPagina(roles) {
   };
 }
 
+async function contarAdministradoresActivos() {
+  const fila = await obtener("SELECT COUNT(*) as total FROM usuarios WHERE rol='Administrador' AND estado='Activo'");
+  return fila ? fila.total : 0;
+}
+
 // Protección de páginas HTML
 app.get('/login.html', (req, res, next) => {
   if (req.session.usuario) return res.redirect('/inicio.html');
@@ -56,12 +61,14 @@ app.get('/', (req, res) => res.redirect(req.session.usuario ? '/inicio.html' : '
 // --- AUTENTICACIÓN ---
 app.post('/api/login', async (req, res) => {
   try {
-    const { usuario, contrasena } = req.body;
-    if (!usuario || !contrasena) return res.status(400).json({ error: 'Complete usuario y contraseña.' });
-    const usuarioEncontrado = await obtener('SELECT * FROM usuarios WHERE usuario = ?', [usuario.trim()]);
-    if (!usuarioEncontrado || usuarioEncontrado.estado !== 'Activo') return res.status(401).json({ error: 'Usuario o contraseña incorrectos, o cuenta inactiva.' });
+    const { dni, contrasena } = req.body;
+    if (!dni || !contrasena) return res.status(400).json({ error: 'Complete DNI y contraseña.' });
+    const dniLimpio = String(dni).trim();
+    if (!/^\d{8}$/.test(dniLimpio)) return res.status(400).json({ error: 'El DNI debe tener 8 dígitos.' });
+    const usuarioEncontrado = await obtener('SELECT * FROM usuarios WHERE usuario = ?', [dniLimpio]);
+    if (!usuarioEncontrado || usuarioEncontrado.estado !== 'Activo') return res.status(401).json({ error: 'DNI o contraseña incorrectos, o cuenta inactiva.' });
     const contrasenaValida = await bcrypt.compare(contrasena, usuarioEncontrado.contrasena);
-    if (!contrasenaValida) return res.status(401).json({ error: 'Usuario o contraseña incorrectos, o cuenta inactiva.' });
+    if (!contrasenaValida) return res.status(401).json({ error: 'DNI o contraseña incorrectos, o cuenta inactiva.' });
     req.session.usuario = { id: usuarioEncontrado.id, nombre: usuarioEncontrado.nombre, usuario: usuarioEncontrado.usuario, rol: usuarioEncontrado.rol };
     await registrarActividad(usuarioEncontrado.usuario, 'Sistema', 'Inicio de sesión', 'Ingreso al sistema');
     res.json({ ok: true, usuario: req.session.usuario });
@@ -87,6 +94,10 @@ app.get('/api/dashboard', requiereSesion, async (req, res) => {
     const rrhhPend = await obtener("SELECT COUNT(*) as total FROM solicitudes_rrhh WHERE estado='Pendiente'");
     const compraPend = await obtener("SELECT COUNT(*) as total FROM solicitudes_compra WHERE estado='Pendiente'");
     const ordenes = await obtener('SELECT COUNT(*) as total FROM ordenes_compra');
+    const totalRRHH = await obtener('SELECT COUNT(*) as total FROM solicitudes_rrhh');
+    const totalCompras = await obtener('SELECT COUNT(*) as total FROM solicitudes_compra');
+    const comprasPorEstado = await consultar('SELECT estado, COUNT(*) as total FROM solicitudes_compra GROUP BY estado');
+    const rrhhPorEstado = await consultar('SELECT estado, COUNT(*) as total FROM solicitudes_rrhh GROUP BY estado');
     let actividad = [];
     if (rol === 'Administrador') {
       actividad = await consultar('SELECT * FROM historial_actividades ORDER BY id DESC LIMIT 8');
@@ -94,8 +105,15 @@ app.get('/api/dashboard', requiereSesion, async (req, res) => {
       actividad = await consultar('SELECT * FROM historial_actividades WHERE usuario=? ORDER BY id DESC LIMIT 8', [req.session.usuario.usuario]);
     }
     res.json({
-      proveedores: proveedores.total, rrhhPendientes: rrhhPend.total,
-      compraPendientes: compraPend.total, ordenes: ordenes.total, actividad
+      proveedores: proveedores.total,
+      rrhhPendientes: rrhhPend.total,
+      compraPendientes: compraPend.total,
+      ordenes: ordenes.total,
+      totalRRHH: totalRRHH.total,
+      totalCompras: totalCompras.total,
+      comprasPorEstado,
+      rrhhPorEstado,
+      actividad
     });
   } catch (error) { res.status(500).json({ error: 'Error al cargar dashboard.' }); }
 });
@@ -126,6 +144,41 @@ app.post('/api/rrhh', requiereRol('Administrador', 'Recursos Humanos'), async (r
     await registrarActividad(req.session.usuario.usuario, 'Recursos Humanos', 'Registro de solicitud', `${tipo} - ID ${resultado.id}`);
     res.json({ ok: true, id: resultado.id });
   } catch (error) { res.status(500).json({ error: 'Error al registrar solicitud.' }); }
+});
+
+app.put('/api/rrhh/:id', requiereRol('Administrador', 'Recursos Humanos'), async (req, res) => {
+  try {
+    const { tipo, fecha_inicio, fecha_fin, motivo } = req.body;
+    if (!tipo || !fecha_inicio || !fecha_fin || !motivo) return res.status(400).json({ error: 'Todos los campos son obligatorios.' });
+    if (!['Vacaciones', 'Permiso', 'Ausencia'].includes(tipo)) return res.status(400).json({ error: 'Tipo inválido.' });
+    if (fecha_fin < fecha_inicio) return res.status(400).json({ error: 'La fecha fin debe ser mayor o igual a la fecha inicio.' });
+    const solicitud = await obtener('SELECT * FROM solicitudes_rrhh WHERE id=?', [req.params.id]);
+    if (!solicitud) return res.status(404).json({ error: 'Solicitud no encontrada.' });
+    if (solicitud.estado !== 'Pendiente') return res.status(400).json({ error: 'Solo se pueden editar solicitudes pendientes.' });
+    if (req.session.usuario.rol !== 'Administrador' && solicitud.usuario_registro !== req.session.usuario.usuario) {
+      return res.status(403).json({ error: 'No tiene permisos para editar esta solicitud.' });
+    }
+    await ejecutar(
+      'UPDATE solicitudes_rrhh SET tipo=?, fecha_inicio=?, fecha_fin=?, motivo=? WHERE id=?',
+      [tipo, fecha_inicio, fecha_fin, motivo.trim(), req.params.id]
+    );
+    await registrarActividad(req.session.usuario.usuario, 'Recursos Humanos', 'Edición de solicitud', `ID ${req.params.id}`);
+    res.json({ ok: true });
+  } catch (error) { res.status(500).json({ error: 'Error al actualizar la solicitud.' }); }
+});
+
+app.delete('/api/rrhh/:id', requiereRol('Administrador', 'Recursos Humanos'), async (req, res) => {
+  try {
+    const solicitud = await obtener('SELECT * FROM solicitudes_rrhh WHERE id=?', [req.params.id]);
+    if (!solicitud) return res.status(404).json({ error: 'Solicitud no encontrada.' });
+    if (solicitud.estado !== 'Pendiente') return res.status(400).json({ error: 'Solo se pueden eliminar solicitudes pendientes.' });
+    if (req.session.usuario.rol !== 'Administrador' && solicitud.usuario_registro !== req.session.usuario.usuario) {
+      return res.status(403).json({ error: 'No tiene permisos para eliminar esta solicitud.' });
+    }
+    await ejecutar('DELETE FROM solicitudes_rrhh WHERE id=?', [req.params.id]);
+    await registrarActividad(req.session.usuario.usuario, 'Recursos Humanos', 'Eliminación de solicitud', `ID ${req.params.id}`);
+    res.json({ ok: true });
+  } catch (error) { res.status(500).json({ error: 'Error al eliminar la solicitud.' }); }
 });
 
 app.patch('/api/rrhh/:id/estado', requiereRol('Administrador'), async (req, res) => {
@@ -243,6 +296,41 @@ app.post('/api/compras', requiereRol('Administrador', 'Compras'), async (req, re
   } catch (error) { res.status(500).json({ error: 'Error al registrar solicitud.' }); }
 });
 
+app.put('/api/compras/:id', requiereRol('Administrador', 'Compras'), async (req, res) => {
+  try {
+    const { producto_servicio, cantidad, descripcion } = req.body;
+    if (!producto_servicio || !cantidad || !descripcion) return res.status(400).json({ error: 'Todos los campos son obligatorios.' });
+    const cantidadNumero = Number(cantidad);
+    if (!cantidadNumero || cantidadNumero <= 0) return res.status(400).json({ error: 'Cantidad inválida.' });
+    const solicitud = await obtener('SELECT * FROM solicitudes_compra WHERE id=?', [req.params.id]);
+    if (!solicitud) return res.status(404).json({ error: 'Solicitud no encontrada.' });
+    if (solicitud.estado !== 'Pendiente') return res.status(400).json({ error: 'Solo se pueden editar solicitudes pendientes.' });
+    if (req.session.usuario.rol !== 'Administrador' && solicitud.usuario_registro !== req.session.usuario.usuario) {
+      return res.status(403).json({ error: 'No tiene permisos para editar esta solicitud.' });
+    }
+    await ejecutar(
+      'UPDATE solicitudes_compra SET producto_servicio=?, cantidad=?, descripcion=? WHERE id=?',
+      [producto_servicio.trim(), cantidadNumero, descripcion.trim(), req.params.id]
+    );
+    await registrarActividad(req.session.usuario.usuario, 'Abastecimiento', 'Edición de solicitud de compra', `ID ${req.params.id}`);
+    res.json({ ok: true });
+  } catch (error) { res.status(500).json({ error: 'Error al actualizar la solicitud.' }); }
+});
+
+app.delete('/api/compras/:id', requiereRol('Administrador', 'Compras'), async (req, res) => {
+  try {
+    const solicitud = await obtener('SELECT * FROM solicitudes_compra WHERE id=?', [req.params.id]);
+    if (!solicitud) return res.status(404).json({ error: 'Solicitud no encontrada.' });
+    if (solicitud.estado !== 'Pendiente') return res.status(400).json({ error: 'Solo se pueden eliminar solicitudes pendientes.' });
+    if (req.session.usuario.rol !== 'Administrador' && solicitud.usuario_registro !== req.session.usuario.usuario) {
+      return res.status(403).json({ error: 'No tiene permisos para eliminar esta solicitud.' });
+    }
+    await ejecutar('DELETE FROM solicitudes_compra WHERE id=?', [req.params.id]);
+    await registrarActividad(req.session.usuario.usuario, 'Abastecimiento', 'Eliminación de solicitud de compra', `ID ${req.params.id}`);
+    res.json({ ok: true });
+  } catch (error) { res.status(500).json({ error: 'Error al eliminar la solicitud.' }); }
+});
+
 app.patch('/api/compras/:id/estado', requiereRol('Administrador'), async (req, res) => {
   try {
     const { estado } = req.body;
@@ -303,10 +391,11 @@ app.post('/api/usuarios', requiereRol('Administrador'), async (req, res) => {
   try {
     const { nombre, usuario, contrasena, rol } = req.body;
     if (!nombre || !usuario || !contrasena || !rol) return res.status(400).json({ error: 'Todos los campos son obligatorios.' });
+    if (!/^\d{8}$/.test(String(usuario).trim())) return res.status(400).json({ error: 'El DNI debe tener 8 dígitos.' });
     const rolesValidos = ['Administrador', 'Recursos Humanos', 'Proveedores', 'Compras'];
     if (!rolesValidos.includes(rol)) return res.status(400).json({ error: 'Rol inválido.' });
     const existe = await obtener('SELECT id FROM usuarios WHERE usuario=?', [usuario.trim()]);
-    if (existe) return res.status(400).json({ error: 'El usuario ya existe.' });
+    if (existe) return res.status(400).json({ error: 'El DNI ya está registrado.' });
     const hash = await bcrypt.hash(contrasena, 10);
     const fecha = new Date().toISOString();
     const resultado = await ejecutar(
@@ -322,8 +411,18 @@ app.put('/api/usuarios/:id', requiereRol('Administrador'), async (req, res) => {
   try {
     const { nombre, usuario, contrasena, rol, estado } = req.body;
     if (!nombre || !usuario || !rol || !estado) return res.status(400).json({ error: 'Campos obligatorios faltantes.' });
+    if (!/^\d{8}$/.test(String(usuario).trim())) return res.status(400).json({ error: 'El DNI debe tener 8 dígitos.' });
     const existe = await obtener('SELECT id FROM usuarios WHERE usuario=? AND id<>?', [usuario.trim(), req.params.id]);
-    if (existe) return res.status(400).json({ error: 'El nombre de usuario ya está en uso.' });
+    if (existe) return res.status(400).json({ error: 'El DNI ya está en uso.' });
+    const objetivo = await obtener('SELECT * FROM usuarios WHERE id=?', [req.params.id]);
+    if (!objetivo) return res.status(404).json({ error: 'Usuario no encontrado.' });
+    const esMismoUsuario = Number(req.params.id) === req.session.usuario.id;
+    if (esMismoUsuario && estado !== 'Activo') return res.status(400).json({ error: 'No puede desactivar su propia cuenta.' });
+    const eraAdminActivo = objetivo.rol === 'Administrador' && objetivo.estado === 'Activo';
+    const seraAdminActivo = rol === 'Administrador' && estado === 'Activo';
+    if (eraAdminActivo && !seraAdminActivo && (await contarAdministradoresActivos()) <= 1) {
+      return res.status(400).json({ error: 'Debe existir al menos un administrador activo.' });
+    }
     if (contrasena && contrasena.trim()) {
       const hash = await bcrypt.hash(contrasena, 10);
       await ejecutar('UPDATE usuarios SET nombre=?, usuario=?, contrasena=?, rol=?, estado=? WHERE id=?',
@@ -341,10 +440,34 @@ app.patch('/api/usuarios/:id/estado', requiereRol('Administrador'), async (req, 
   try {
     const { estado } = req.body;
     if (!['Activo', 'Inactivo'].includes(estado)) return res.status(400).json({ error: 'Estado inválido.' });
+    const objetivo = await obtener('SELECT * FROM usuarios WHERE id=?', [req.params.id]);
+    if (!objetivo) return res.status(404).json({ error: 'Usuario no encontrado.' });
+    if (Number(req.params.id) === req.session.usuario.id && estado === 'Inactivo') {
+      return res.status(400).json({ error: 'No puede desactivar su propia cuenta.' });
+    }
+    if (objetivo.rol === 'Administrador' && objetivo.estado === 'Activo' && estado === 'Inactivo' && (await contarAdministradoresActivos()) <= 1) {
+      return res.status(400).json({ error: 'Debe existir al menos un administrador activo.' });
+    }
     await ejecutar('UPDATE usuarios SET estado=? WHERE id=?', [estado, req.params.id]);
     await registrarActividad(req.session.usuario.usuario, 'Administración', 'Cambio estado usuario', `ID ${req.params.id} -> ${estado}`);
     res.json({ ok: true });
   } catch (error) { res.status(500).json({ error: 'Error al cambiar estado.' }); }
+});
+
+app.delete('/api/usuarios/:id', requiereRol('Administrador'), async (req, res) => {
+  try {
+    const objetivo = await obtener('SELECT * FROM usuarios WHERE id=?', [req.params.id]);
+    if (!objetivo) return res.status(404).json({ error: 'Usuario no encontrado.' });
+    if (Number(req.params.id) === req.session.usuario.id) {
+      return res.status(400).json({ error: 'No puede eliminar su propia cuenta.' });
+    }
+    if (objetivo.rol === 'Administrador' && objetivo.estado === 'Activo' && (await contarAdministradoresActivos()) <= 1) {
+      return res.status(400).json({ error: 'Debe existir al menos un administrador activo.' });
+    }
+    await ejecutar('DELETE FROM usuarios WHERE id=?', [req.params.id]);
+    await registrarActividad(req.session.usuario.usuario, 'Administración', 'Eliminación de usuario', objetivo.usuario);
+    res.json({ ok: true });
+  } catch (error) { res.status(500).json({ error: 'Error al eliminar usuario.' }); }
 });
 
 app.get('/api/actividad', requiereRol('Administrador'), async (req, res) => {

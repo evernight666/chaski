@@ -2,13 +2,19 @@ document.getElementById('formularioIngreso').addEventListener('submit', async (e
   evento.preventDefault();
   const mensaje = document.getElementById('mensaje');
   mensaje.innerHTML = '';
-  const usuario = document.getElementById('usuario').value.trim();
+  const dni = document.getElementById('dni').value.trim();
   const contrasena = document.getElementById('contrasena').value;
+
+  if (!/^\d{8}$/.test(dni)) {
+    mensaje.innerHTML = '<div class="alerta alerta-error">Ingrese un DNI de 8 dígitos.</div>';
+    return;
+  }
+
   try {
     const respuesta = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ usuario, contrasena })
+      body: JSON.stringify({ dni, contrasena })
     });
     const datos = await respuesta.json();
     if (!respuesta.ok) {

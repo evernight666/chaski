@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Recursos Humanos - Alicorp</title>
+  <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/recursos-humanos.css">
 </head>
 <body>
@@ -25,21 +26,25 @@
       <div class="contenido">
         <div id="mensaje" class="mensaje"></div>
         <div class="panel">
-          <div class="panel-cabecera"><h2>Registrar solicitud</h2></div>
+          <div class="panel-cabecera"><h2 id="tituloRRHH">Registrar solicitud</h2></div>
           <div class="panel-cuerpo">
             <form id="formularioRRHH" class="formulario-columnas">
+              <input type="hidden" id="idSolicitud">
               <div class="campo"><label>Tipo</label><select id="tipo" required><option value="Vacaciones">Vacaciones</option><option value="Permiso">Permiso</option><option value="Ausencia">Ausencia</option></select></div>
               <div class="campo"><label>Fecha inicio</label><input type="date" id="fecha_inicio" required></div>
               <div class="campo"><label>Fecha fin</label><input type="date" id="fecha_fin" required></div>
               <div class="campo completo"><label>Motivo</label><textarea id="motivo" required></textarea></div>
-              <div class="completo"><button class="boton boton-principal" type="submit">Registrar solicitud</button></div>
+              <div class="completo">
+                <button class="boton boton-principal" type="submit" id="botonGuardarRRHH">Registrar solicitud</button>
+                <button type="button" class="boton" id="botonCancelarRRHH" style="display:none">Cancelar</button>
+              </div>
             </form>
           </div>
         </div>
         <div class="panel">
           <div class="panel-cabecera"><h2>Solicitudes</h2></div>
           <div class="panel-cuerpo tabla-desplazable">
-            <table><thead><tr><th>ID</th><th>Tipo</th><th>Inicio</th><th>Fin</th><th>Motivo</th><th>Usuario</th><th>Fecha registro</th><th>Estado</th><th id="thAccion">Acción</th></tr></thead>
+            <table><thead><tr><th>ID</th><th>Tipo</th><th>Inicio</th><th>Fin</th><th>Motivo</th><th>Usuario</th><th>Fecha registro</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody id="tablaRRHH"><tr><td colspan="9">Cargando...</td></tr></tbody></table>
           </div>
         </div>

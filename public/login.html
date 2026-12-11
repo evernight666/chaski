@@ -4,17 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Iniciar sesión - Alicorp</title>
+  <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/login.css">
 </head>
 <body class="cuerpo-ingreso">
   <div class="tarjeta-ingreso">
-    <h1><b>Alicorp</b></h1>
-    <p>Plataforma de Gestión</p>
+    <div class="marca-ingreso">
+      <h1>Alicorp</h1>
+      <p>Portal de gestión</p>
+    </div>
+
+    <h2 class="titulo-ingreso">Iniciar sesión</h2>
     <div id="mensaje"></div>
+
     <form id="formularioIngreso">
       <div class="campo">
-        <label for="usuario"><b>Usuario</b></label>
-        <input type="text" id="usuario" required autocomplete="username">
+        <label for="dni">DNI</label>
+        <input type="text" id="dni" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"
+               placeholder="8 dígitos" required autocomplete="username" autofocus>
       </div>
       <div class="campo">
         <label for="contrasena">Contraseña</label>
@@ -22,13 +29,8 @@
       </div>
       <button type="submit" class="boton boton-principal">Ingresar</button>
     </form>
-    <div class="cuentas-demo">
-      <strong>Cuentas demo:</strong><br>
-      admin / admin123<br>
-      rrhh / rrhh123<br>
-      proveedor / proveedor123<br>
-      compras / compras123
-    </div>
+
+    <p class="pie-ingreso">Acceso exclusivo para personal autorizado.</p>
   </div>
   <script src="/js/login.js"></script>
 </body>

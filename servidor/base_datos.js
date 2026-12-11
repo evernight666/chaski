@@ -139,6 +139,31 @@ async function crearTablas() {
   `);
 }
 
+const DNIS_DEMO = {
+  admin: '70123456',
+  rrhh: '70234567',
+  proveedor: '70345678',
+  compras: '70456789'
+};
+
+async function migrarUsuariosDemo() {
+  const fila = await obtener('SELECT COUNT(*) AS total FROM usuarios');
+  if (!fila || fila.total === 0) return;
+
+  for (const [usuarioAnterior, dni] of Object.entries(DNIS_DEMO)) {
+    const cuenta = await obtener('SELECT id FROM usuarios WHERE usuario=?', [usuarioAnterior]);
+    if (!cuenta) continue;
+    const ocupado = await obtener('SELECT id FROM usuarios WHERE usuario=?', [dni]);
+    if (ocupado) continue;
+
+    await ejecutar('UPDATE usuarios SET usuario=? WHERE id=?', [dni, cuenta.id]);
+    for (const tabla of ['proveedores', 'solicitudes_rrhh', 'solicitudes_compra', 'ordenes_compra']) {
+      await ejecutar(`UPDATE ${tabla} SET usuario_registro=? WHERE usuario_registro=?`, [dni, usuarioAnterior]);
+    }
+    await ejecutar('UPDATE historial_actividades SET usuario=? WHERE usuario=?', [dni, usuarioAnterior]);
+  }
+}
+
 async function crearUsuariosDemo() {
   const fila = await obtener('SELECT COUNT(*) AS total FROM usuarios');
   if (fila && fila.total > 0) {
@@ -149,25 +174,25 @@ async function crearUsuariosDemo() {
   const usuariosDemo = [
     {
       nombre: 'Administrador',
-      usuario: 'admin',
+      usuario: DNIS_DEMO.admin,
       contrasena: 'admin123',
       rol: 'Administrador'
     },
     {
       nombre: 'Usuario RRHH',
-      usuario: 'rrhh',
+      usuario: DNIS_DEMO.rrhh,
       contrasena: 'rrhh123',
       rol: 'Recursos Humanos'
     },
     {
       nombre: 'Usuario Proveedores',
-      usuario: 'proveedor',
+      usuario: DNIS_DEMO.proveedor,
       contrasena: 'proveedor123',
       rol: 'Proveedores'
     },
     {
       nombre: 'Usuario Compras',
-      usuario: 'compras',
+      usuario: DNIS_DEMO.compras,
       contrasena: 'compras123',
       rol: 'Compras'
     }
@@ -205,6 +230,7 @@ async function registrarActividad(usuario, modulo, accion, detalle) {
 
 async function inicializarBaseDatos() {
   await crearTablas();
+  await migrarUsuariosDemo();
   await crearUsuariosDemo();
   console.log('Base de datos SQLite lista:', RUTA_BD);
 }

@@ -1,19 +1,25 @@
 let usuarios = [];
+let usuarioSesion = null;
 
 async function cargarUsuarios() {
   usuarios = await api('/api/usuarios');
   if (!usuarios) return;
 
-  document.getElementById('tablaUsuarios').innerHTML = usuarios.map((usuario) => `<tr>
-    <td>${escaparHTML(usuario.nombre)}</td>
-    <td>${escaparHTML(usuario.usuario)}</td>
-    <td>${escaparHTML(usuario.rol)}</td>
-    <td>${etiquetaEstado(usuario.estado)}</td>
-    <td class="acciones">
-      <button class="boton boton-pequeno" onclick="editar(${usuario.id})">Editar</button>
-      <button class="boton boton-pequeno ${usuario.estado === 'Activo' ? 'boton-amarillo' : 'boton-verde'}" onclick="cambiarEstado(${usuario.id},'${usuario.estado === 'Activo' ? 'Inactivo' : 'Activo'}')">${usuario.estado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
-    </td>
-  </tr>`).join('');
+  document.getElementById('tablaUsuarios').innerHTML = usuarios.map((registro) => {
+    const esCuentaPropia = usuarioSesion && registro.id === usuarioSesion.id;
+    return `<tr>
+      <td>${escaparHTML(registro.nombre)}</td>
+      <td>${escaparHTML(registro.usuario)}</td>
+      <td class="texto-centro"><button type="button" class="boton boton-pequeno boton-id" onclick="verDetalleUsuario(${registro.id})">#${registro.id}</button></td>
+      <td>${escaparHTML(registro.rol)}</td>
+      <td>${etiquetaEstado(registro.estado)}</td>
+      <td class="acciones">
+        <button class="boton boton-pequeno" onclick="editar(${registro.id})">Editar</button>
+        <button class="boton boton-pequeno ${registro.estado === 'Activo' ? 'boton-amarillo' : 'boton-verde'}" onclick="cambiarEstado(${registro.id},'${registro.estado === 'Activo' ? 'Inactivo' : 'Activo'}')">${registro.estado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
+        ${esCuentaPropia ? '' : `<button class="boton boton-pequeno boton-rojo" onclick="eliminarUsuario(${registro.id})">Eliminar</button>`}
+      </td>
+    </tr>`;
+  }).join('');
 }
 
 async function cargarActividad() {
@@ -29,6 +35,20 @@ async function cargarActividad() {
         <td>${escaparHTML(registro.detalle)}</td>
       </tr>`).join('')
     : '<tr><td colspan="5">Sin actividad.</td></tr>';
+}
+
+function verDetalleUsuario(id) {
+  const registro = usuarios.find((cuenta) => cuenta.id === id);
+  if (!registro) return;
+
+  mostrarDetalle(`Detalle del usuario #${registro.id}`, [
+    ['Nombre', registro.nombre],
+    ['DNI', registro.usuario],
+    ['ID', registro.id],
+    ['Rol', registro.rol],
+    ['Estado', registro.estado],
+    ['Fecha de creación', formatearFecha(registro.fecha_creacion)]
+  ]);
 }
 
 function editar(id) {
@@ -57,6 +77,21 @@ async function cambiarEstado(id, estadoNuevo) {
   }
 }
 
+async function eliminarUsuario(id) {
+  const registro = usuarios.find((cuenta) => cuenta.id === id);
+  const nombre = registro ? registro.usuario : `#${id}`;
+  if (!window.confirm(`¿Eliminar definitivamente al usuario "${nombre}"? Esta acción no se puede deshacer.`)) return;
+  try {
+    await api(`/api/usuarios/${id}`, { method: 'DELETE' });
+    mostrarMensaje('Usuario eliminado.');
+    limpiarFormulario();
+    cargarUsuarios();
+    cargarActividad();
+  } catch (error) {
+    mostrarMensaje(error.message, 'error');
+  }
+}
+
 function limpiarFormulario() {
   formularioUsuario.reset();
   idUsuario.value = '';
@@ -68,6 +103,7 @@ function limpiarFormulario() {
 (async () => {
   const usuarioActual = await iniciarInterfaz('/administracion.html');
   if (!usuarioActual) return;
+  usuarioSesion = usuarioActual;
 
   botonCancelar.addEventListener('click', limpiarFormulario);
 
@@ -84,6 +120,11 @@ function limpiarFormulario() {
 
     if (!id && !datos.contrasena) {
       mostrarMensaje('La contraseña es obligatoria al crear.', 'error');
+      return;
+    }
+
+    if (!/^\d{8}$/.test(datos.usuario)) {
+      mostrarMensaje('El DNI debe tener 8 dígitos.', 'error');
       return;
     }
 

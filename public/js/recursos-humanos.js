@@ -1,11 +1,32 @@
 let usuario;
+let solicitudes = [];
+
+function fechaParaInput(valor) {
+  return valor ? String(valor).slice(0, 10) : '';
+}
+
+function puedeGestionar(fila) {
+  return usuario.rol === 'Administrador' || fila.usuario_registro === usuario.usuario;
+}
+
+function accionesSolicitud(fila) {
+  if (!puedeGestionar(fila)) return '-';
+  const botones = [];
+  if (fila.estado === 'Pendiente') {
+    botones.push(`<button class="boton boton-pequeno" onclick="editarSolicitud(${fila.id})">Editar</button>`);
+    botones.push(`<button class="boton boton-pequeno boton-rojo" onclick="eliminarSolicitud(${fila.id})">Eliminar</button>`);
+    if (usuario.rol === 'Administrador') {
+      botones.push(`<button class="boton boton-pequeno boton-verde" onclick="cambiar(${fila.id},'Aprobada')">Aprobar</button>`);
+      botones.push(`<button class="boton boton-pequeno boton-rojo" onclick="cambiar(${fila.id},'Rechazada')">Rechazar</button>`);
+    }
+  }
+  return botones.length ? `<div class="acciones">${botones.join('')}</div>` : '-';
+}
 
 async function cargarSolicitudes() {
   const filas = await api('/api/rrhh');
   if (!filas) return;
-
-  const esAdministrador = usuario.rol === 'Administrador';
-  document.getElementById('thAccion').style.display = esAdministrador ? '' : 'none';
+  solicitudes = filas;
 
   const tabla = document.getElementById('tablaRRHH');
   tabla.innerHTML = filas.length
@@ -18,12 +39,7 @@ async function cargarSolicitudes() {
         <td>${escaparHTML(fila.usuario_registro)}</td>
         <td>${formatearDia(fila.fecha_registro)}</td>
         <td>${etiquetaEstado(fila.estado)}</td>
-        <td style="${esAdministrador ? '' : 'display:none'}">${fila.estado === 'Pendiente'
-          ? `<div class="acciones">
-              <button class="boton boton-pequeno boton-verde" onclick="cambiar(${fila.id},'Aprobada')">Aprobar</button>
-              <button class="boton boton-pequeno boton-rojo" onclick="cambiar(${fila.id},'Rechazada')">Rechazar</button>
-            </div>`
-          : '-'}</td>
+        <td>${accionesSolicitud(fila)}</td>
       </tr>`).join('')
     : '<tr><td colspan="9">Sin solicitudes.</td></tr>';
 }
@@ -38,22 +54,66 @@ async function cambiar(id, estado) {
   }
 }
 
+function editarSolicitud(id) {
+  const fila = solicitudes.find((registro) => registro.id === id);
+  if (!fila) return;
+
+  document.getElementById('idSolicitud').value = fila.id;
+  document.getElementById('tipo').value = fila.tipo;
+  document.getElementById('fecha_inicio').value = fechaParaInput(fila.fecha_inicio);
+  document.getElementById('fecha_fin').value = fechaParaInput(fila.fecha_fin);
+  document.getElementById('motivo').value = fila.motivo;
+
+  document.getElementById('tituloRRHH').textContent = `Editar solicitud #${fila.id}`;
+  document.getElementById('botonGuardarRRHH').textContent = 'Guardar cambios';
+  document.getElementById('botonCancelarRRHH').style.display = 'inline-block';
+  document.querySelector('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function eliminarSolicitud(id) {
+  if (!window.confirm(`¿Eliminar la solicitud #${id}? Esta acción no se puede deshacer.`)) return;
+  try {
+    await api(`/api/rrhh/${id}`, { method: 'DELETE' });
+    mostrarMensaje('Solicitud eliminada.');
+    limpiarFormulario();
+    cargarSolicitudes();
+  } catch (error) {
+    mostrarMensaje(error.message, 'error');
+  }
+}
+
+function limpiarFormulario() {
+  document.getElementById('formularioRRHH').reset();
+  document.getElementById('idSolicitud').value = '';
+  document.getElementById('tituloRRHH').textContent = 'Registrar solicitud';
+  document.getElementById('botonGuardarRRHH').textContent = 'Registrar solicitud';
+  document.getElementById('botonCancelarRRHH').style.display = 'none';
+}
+
 (async () => {
   usuario = await iniciarInterfaz('/recursos-humanos.html');
   if (!usuario) return;
 
+  document.getElementById('botonCancelarRRHH').addEventListener('click', limpiarFormulario);
+
   document.getElementById('formularioRRHH').addEventListener('submit', async (evento) => {
     evento.preventDefault();
+    const id = document.getElementById('idSolicitud').value;
     const datos = {
-      tipo: tipo.value,
-      fecha_inicio: fecha_inicio.value,
-      fecha_fin: fecha_fin.value,
-      motivo: motivo.value.trim()
+      tipo: document.getElementById('tipo').value,
+      fecha_inicio: document.getElementById('fecha_inicio').value,
+      fecha_fin: document.getElementById('fecha_fin').value,
+      motivo: document.getElementById('motivo').value.trim()
     };
     try {
-      await api('/api/rrhh', { method: 'POST', body: JSON.stringify(datos) });
-      evento.target.reset();
-      mostrarMensaje('Solicitud registrada.');
+      if (id) {
+        await api(`/api/rrhh/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
+        mostrarMensaje('Solicitud actualizada.');
+      } else {
+        await api('/api/rrhh', { method: 'POST', body: JSON.stringify(datos) });
+        mostrarMensaje('Solicitud registrada.');
+      }
+      limpiarFormulario();
       cargarSolicitudes();
     } catch (error) {
       mostrarMensaje(error.message, 'error');

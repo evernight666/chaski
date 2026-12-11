@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Abastecimiento - Alicorp</title>
+  <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/abastecimiento.css">
 </head>
 <body>
@@ -32,10 +33,11 @@
         <div id="mensaje" class="mensaje"></div>
         <div class="panel">
           <div class="panel-cabecera">
-            <h2 class="moverp"><b>Registrar solicitud de compra</b></h2>
+            <h2 id="tituloCompra">Registrar solicitud de compra</h2>
           </div>
           <div class="panel-cuerpo">
             <form id="formularioCompra" class="formulario-columnas">
+              <input type="hidden" id="idCompra">
               <div class="campo">
                 <label>Producto / Servicio</label>
                 <input id="producto" required>
@@ -49,7 +51,8 @@
                 <textarea id="descripcion" required></textarea>
               </div>
               <div class="completo">
-                <button class="boton boton-principal" type="submit">Registrar solicitud</button>
+                <button class="boton boton-principal" type="submit" id="botonGuardarCompra">Registrar solicitud</button>
+                <button type="button" class="boton" id="botonCancelarCompra" style="display:none">Cancelar</button>
               </div>
             </form>
           </div>
@@ -63,14 +66,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>ID</th>
                   <th>Producto/Servicio</th>
                   <th>Cantidad</th>
                   <th>Descripción</th>
+                  <th>ID</th>
                   <th>Usuario</th>
                   <th>Fecha</th>
                   <th>Estado</th>
-                  <th id="thAccion">Acción</th>
+                  <th>Acciones</th>
                 </tr>
               </thead>
 

@@ -32,12 +32,12 @@ set PORT=4000 && npm start
 
 ## Cuentas de demostración
 
-| Usuario | Contraseña | Rol |
+| DNI | Contraseña | Rol |
 |---|---|---|
-| `admin` | `admin123` | Administrador |
-| `rrhh` | `rrhh123` | Recursos Humanos |
-| `proveedor` | `proveedor123` | Proveedores |
-| `compras` | `compras123` | Compras |
+| `70123456` | `admin123` | Administrador |
+| `70234567` | `rrhh123` | Recursos Humanos |
+| `70345678` | `proveedor123` | Proveedores |
+| `70456789` | `compras123` | Compras |
 
 ## Base de datos
 

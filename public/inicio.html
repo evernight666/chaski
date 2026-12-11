@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inicio - Alicorp</title>
+  <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/inicio.css">
 </head>
 <body>
@@ -22,7 +23,7 @@
         <a hidden href="/administracion.html" data-roles="Administrador">Administración</a>
       </nav>
       <div class="salir">
-        <button type="button" id="botonSalir" class="jugart">Cerrar sesión</button>
+        <button type="button" id="botonSalir">Cerrar sesión</button>
       </div>
     </aside>
     <main class="principal">
@@ -32,6 +33,10 @@
       </div>
       <div class="contenido">
         <div class="tarjetas">
+          <div class="tarjeta">
+            <div class="valor" id="cantidadOrdenes">0</div>
+            <div class="etiqueta">Órdenes de compra</div>
+          </div>
           <div class="tarjeta">
             <div class="valor" id="cantidadProveedores">0</div>
             <div class="etiqueta">Proveedores registrados</div>
@@ -44,16 +49,62 @@
             <div class="valor" id="cantidadComprasPendientes">0</div>
             <div class="etiqueta">Solicitudes de compra pendientes</div>
           </div>
-          <div class="tarjeta">
-            <div class="valor" id="cantidadOrdenes">0</div>
-            <div class="etiqueta">Órdenes de compra</div>
+        </div>
+        <div class="panel">
+          <div class="panel-cabecera"><button class="acceso1"><h2>Accesos rápidos</h2></button></div>
+          <div class="panel-cuerpo">
+            <div class="accesos">
+              <a hidden class="acceso" href="/administracion.html" data-roles="Administrador">Administración</a>
+              <a hidden class="acceso" href="/recursos-humanos.html" data-roles="Administrador,Recursos Humanos">Recursos Humanos</a>
+              <a hidden class="acceso" href="/proveedores.html" data-roles="Administrador,Proveedores">Proveedores</a>
+              <a hidden class="acceso" href="/abastecimiento.html" data-roles="Administrador,Compras">Abastecimiento</a>
+              <a hidden class="acceso" href="/reportes.html" data-roles="Administrador">Reportes</a>
+              
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-cabecera">
+            <button type="button" class="boton boton-pequeno" id="botonActualizarPanel">Actualizar</button>
+            <h2 class="mover">Gráficos del sistema</h2>
+            
+          </div>
+          <div class="panel-cuerpo">
+            <div class="graficos">
+              <div class="grafico">
+                <h3>Solicitudes de compra por estado</h3>
+                <div class="grafico-lienzo"><canvas id="graficoCompras"></canvas></div>
+                <ul class="leyenda" id="leyendaCompras"></ul>
+                <p class="grafico-vacio" id="vacioCompras" hidden>No hay información suficiente para generar este gráfico.</p>
+              </div>
+              <div class="grafico">
+                <h3>Solicitudes de RRHH por estado</h3>
+                <div class="grafico-lienzo"><canvas id="graficoRRHH"></canvas></div>
+                <ul class="leyenda" id="leyendaRRHH"></ul>
+                <p class="grafico-vacio" id="vacioRRHH" hidden>No hay información suficiente para generar este gráfico.</p>
+              </div>
+              <div class="grafico">
+                <h3>Resumen general</h3>
+                <div class="grafico-lienzo"><canvas id="graficoResumen"></canvas></div>
+                <ul class="leyenda" id="leyendaResumen"></ul>
+                <p class="grafico-vacio" id="vacioResumen" hidden>No hay información suficiente para generar este gráfico.</p>
+              </div>
+            </div>
           </div>
         </div>
         <div class="panel">
           <div class="panel-cabecera"><h2>Actividad reciente</h2></div>
           <div class="panel-cuerpo tabla-desplazable">
             <table>
-              <thead><tr><th>Fecha</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>Detalle</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Usuario</th>
+                  <th>Módulo</th>
+                  <th>Acción</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
               <tbody id="tablaActividad"><tr><td colspan="5">Cargando...</td></tr></tbody>
             </table>
           </div>
@@ -61,6 +112,7 @@
       </div>
     </main>
   </div>
+  <script src="/js/chart.umd.min.js"></script>
   <script src="/js/comun.js"></script>
   <script src="/js/inicio.js"></script>
 </body>
